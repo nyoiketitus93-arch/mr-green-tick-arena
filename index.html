@@ -157,4 +157,24 @@ window.admVerify=async id=>{await updateDoc(doc(db2,"players",id),{verifiedUntil
 window.admUnverify=async id=>{await updateDoc(doc(db2,"players",id),{verifiedUntil:0});alert('Badge removed');location.reload()};
 setTimeout(async()=>{let id=localStorage.meId;if(!id)return;let ps=(await getDocs(collection(db2,"players"))).docs.map(d=>({id:d.id,...d.data()}));let me2=ps.find(p=>p.id==id);if(!me2||me2.name!='Mr Green Tick')return;let ts=(await getDocs(collection(db2,"tournament"))).docs.map(d=>({id:d.id,...d.data()}));
 panel.innerHTML='<div class="card"><h3>👑 ADMIN PANEL</h3><b>Cup Entrants</b>'+ts.map(t=>'<p>'+t.name+(t.paid?' ✅ PAID':' ❌ NOT PAID')+'<br><button onclick="admPaid(\''+t.id+'\')">Mark Paid</button> <button onclick="admRemove(\''+t.id+'\')">Remove</button></p>').join('')+'<hr><b>Blue Badge Players</b>'+ps.map(p=>'<p>'+p.name+(p.verifiedUntil>Date.now()?' 💙':'')+'<br><button onclick="admVerify(\''+p.id+'\')">Give Badge 30d</button> <button onclick="admUnverify(\''+p.id+'\')">Remove Badge</button></p>').join('')+'</div>'},2500);
+</script><script type="module">
+import{getApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getFirestore,collection,getDocs,doc,updateDoc,deleteDoc,addDoc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const db3=getFirestore(getApp());
+let bc=document.createElement('div');bc.className='card';
+bc.innerHTML='<h3>🏆 BIG CUP</h3><p>Entry: <b>KSh 200</b> | 16 players</p><p>Winner: <b>KSh 2,500</b> 👑</p><p>Send to M-Pesa <b>0702812289</b>, then tap Join. Admin marks PAID ✅</p><button onclick="joinBig()">Join Big Cup</button><div id="bigList">Loading...</div><hr><h3>❤️ Second Chance</h3><p>Knocked out? Pay once, Admin puts you back in.</p><p>💰 Normal Cup: <b>KSh 30</b></p><button onclick="reqRevive()">Request Normal Cup</button><p>🏆 Big Cup: <b>KSh 70</b></p><button onclick="reqReviveBig()">Request Big Cup</button><p>Send to M-Pesa <b>0702812289</b> first.</p><div id="revList"></div>';
+document.getElementById('p4').appendChild(bc);
+async function myName(){let id=localStorage.meId;if(!id){alert('Login first in Profile');return null}let ps=(await getDocs(collection(db3,"players"))).docs.map(d=>({id:d.id,...d.data()}));let me=ps.find(p=>p.id==id);return me?me.name:null}
+window.joinBig=async()=>{let n=await myName();if(!n)return;await addDoc(collection(db3,"bigcup"),{name:n,paid:false});alert('Joined Big Cup 🏆 Send KSh 200');location.reload()};
+window.reqRevive=async()=>{let n=await myName();if(!n)return;await addDoc(collection(db3,"revive"),{name:n});alert('Request sent ❤️ Send KSh 30');location.reload()};
+window.reqReviveBig=async()=>{let n=await myName();if(!n)return;await addDoc(collection(db3,"revivebig"),{name:n});alert('Request sent ❤️ Send KSh 70');location.reload()};
+window.bigPaid=async id=>{await updateDoc(doc(db3,"bigcup",id),{paid:true});location.reload()};
+window.bigRemove=async id=>{if(confirm('Remove from Big Cup?')){await deleteDoc(doc(db3,"bigcup",id));location.reload()}};
+window.revOk=async(id,n)=>{await addDoc(collection(db3,"tournament"),{name:n,paid:true,revive:true});await deleteDoc(doc(db3,"revive",id));alert(n+' back in Cup ❤️');location.reload()};
+window.revNo=async id=>{await deleteDoc(doc(db3,"revive",id));location.reload()};
+window.revBigOk=async(id,n)=>{await addDoc(collection(db3,"bigcup"),{name:n,paid:true,revive:true});await deleteDoc(doc(db3,"revivebig",id));alert(n+' back in Big Cup ❤️');location.reload()};
+window.revBigNo=async id=>{await deleteDoc(doc(db3,"revivebig",id));location.reload()};
+setTimeout(async()=>{let big=(await getDocs(collection(db3,"bigcup"))).docs.map(d=>({id:d.id,...d.data()}));let rev=(await getDocs(collection(db3,"revive"))).docs.map(d=>({id:d.id,...d.data()}));let revB=(await getDocs(collection(db3,"revivebig"))).docs.map(d=>({id:d.id,...d.data()}));let id=localStorage.meId;let ps=(await getDocs(collection(db3,"players"))).docs.map(d=>({id:d.id,...d.data()}));let me=ps.find(p=>p.id==id);let adm=me&&me.name=='Mr Green Tick';
+document.getElementById('bigList').innerHTML='<b>Entrants: '+big.length+'/16</b>'+big.map(t=>'<p>'+t.name+(t.paid?' ✅ PAID':' ❌ NOT PAID')+(adm?'<br><button onclick="bigPaid(\''+t.id+'\')">Mark Paid</button> <button onclick="bigRemove(\''+t.id+'\')">Remove</button>':'')+'</p>').join('');
+document.getElementById('revList').innerHTML=adm?'<b>❤️ Normal Requests KSh 30:</b>'+rev.map(r=>'<p>'+r.name+'<br><button onclick="revOk(\''+r.id+'\',\''+r.name+'\')">Approve</button> <button onclick="revNo(\''+r.id+'\')">Reject</button></p>').join('')+'<b>❤️ Big Requests KSh 70:</b>'+revB.map(r=>'<p>'+r.name+'<br><button onclick="revBigOk(\''+r.id+'\',\''+r.name+'\')">Approve</button> <button onclick="revBigNo(\''+r.id+'\')">Reject</button></p>').join(''):''},2500);
 </script></body></html>
