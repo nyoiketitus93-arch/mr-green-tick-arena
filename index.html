@@ -50,7 +50,7 @@ import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-ap
 import{getFirestore,collection,addDoc,getDocs,doc,updateDoc,getDoc,query,orderBy,limit}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const db=getFirestore(initializeApp({apiKey:"AIzaSyD-fsLqjHMRwauOUVPDDeoyfC_Y2FJY6IE",authDomain:"mr-green-tick-arena.firebaseapp.com",projectId:"mr-green-tick-arena",storageBucket:"mr-green-tick-arena.firebasestorage.app",messagingSenderId:"368105553368",appId:"1:368105553368:web:f13cdbdbd01188c6fa06ad"}));
 let players=[],me=null,selected=null,popupId=null,seenReq=new Set(),mode='create';const $=id=>document.getElementById(id);
-const level=p=>p.wins>=15?'👑 Tick King':p.wins>=5?'🔥 Pro Tick':p.wins>=1?'✅ Verified':'🟢 Rookie';
+const isAdmin=p=>p&&p.name=='Mr Green Tick';const badge=p=>isAdmin(p)||(p.verifiedUntil&&p.verifiedUntil>Date.now())?' <span style="background:#1877f2;color:#fff;border-radius:50%;padding:1px 5px">✔</span>':'';const level=p=>badge(p)+(isAdmin(p)?' 👑 ADMIN':level0(p));const level0=p=>p.wins>=15?' 👑 Tick King':p.wins>=5?' 🔥 Pro Tick':p.wins>=1?' ✅ Verified':' 🟢 Rookie';
 const online=p=>Date.now()-(p.lastSeen||0)<70000;
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function hash(t){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
@@ -145,4 +145,16 @@ window.sendChat=async()=>{let t=$('chatInput').value.trim();if(!t)return;
 await addDoc(collection(db,"chat"),{name:me.name,text:t,time:Date.now()});$('chatInput').value='';loadChat()};
 setInterval(()=>{if($('chatBox').style.display=='block')loadChat()},5000);
 load().then(()=>{let id=localStorage.meId;if(id){me=players.find(p=>p.id==id);if(me){heartbeat();load()}}});
+</script><script type="module">
+import{getApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getFirestore,collection,getDocs,doc,updateDoc,deleteDoc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const db2=getFirestore(getApp());
+let buy=document.createElement('div');buy.className='card';buy.innerHTML='<h3>💙 Blue Badge ✔️</h3><p>Get verified like Facebook for <b>KSh 100/month</b></p><p>Send to M-Pesa <b>0702812289</b>, then send screenshot in 💬 chat. Admin activates you.</p>';document.getElementById('p3').appendChild(buy);
+let panel=document.createElement('div');panel.id='adminPanel';document.getElementById('p4').appendChild(panel);
+window.admPaid=async id=>{await updateDoc(doc(db2,"tournament",id),{paid:true});alert('Marked PAID ✅');location.reload()};
+window.admRemove=async id=>{if(confirm('Remove this player from Cup?')){await deleteDoc(doc(db2,"tournament",id));location.reload()}};
+window.admVerify=async id=>{await updateDoc(doc(db2,"players",id),{verifiedUntil:Date.now()+30*24*3600*1000});alert('Blue badge ON 30 days 💙');location.reload()};
+window.admUnverify=async id=>{await updateDoc(doc(db2,"players",id),{verifiedUntil:0});alert('Badge removed');location.reload()};
+setTimeout(async()=>{let id=localStorage.meId;if(!id)return;let ps=(await getDocs(collection(db2,"players"))).docs.map(d=>({id:d.id,...d.data()}));let me2=ps.find(p=>p.id==id);if(!me2||me2.name!='Mr Green Tick')return;let ts=(await getDocs(collection(db2,"tournament"))).docs.map(d=>({id:d.id,...d.data()}));
+panel.innerHTML='<div class="card"><h3>👑 ADMIN PANEL</h3><b>Cup Entrants</b>'+ts.map(t=>'<p>'+t.name+(t.paid?' ✅ PAID':' ❌ NOT PAID')+'<br><button onclick="admPaid(\''+t.id+'\')">Mark Paid</button> <button onclick="admRemove(\''+t.id+'\')">Remove</button></p>').join('')+'<hr><b>Blue Badge Players</b>'+ps.map(p=>'<p>'+p.name+(p.verifiedUntil>Date.now()?' 💙':'')+'<br><button onclick="admVerify(\''+p.id+'\')">Give Badge 30d</button> <button onclick="admUnverify(\''+p.id+'\')">Remove Badge</button></p>').join('')+'</div>'},2500);
 </script></body></html>
