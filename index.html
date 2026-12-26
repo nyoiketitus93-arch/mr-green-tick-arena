@@ -149,7 +149,7 @@ load().then(()=>{let id=localStorage.meId;if(id){me=players.find(p=>p.id==id);if
 import{getApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getFirestore,collection,getDocs,doc,updateDoc,deleteDoc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const db2=getFirestore(getApp());
-let buy=document.createElement('div');buy.className='card';buy.innerHTML='<h3>💙 Blue Badge ✔️</h3><p>Get verified like Facebook for <b>KSh 100/month</b></p><p>Send to M-Pesa <b>0702812289</b>, then send screenshot in 💬 chat. Admin activates you.</p>';document.getElementById('p3').appendChild(buy);
+let buy=document.createElement('div');buy.className='card';buy.innerHTML='<h3>💙 Blue Badge ✔️</h3><p>Get verified for <b>KSh 100/month</b></p><p>Send to M-Pesa <b>0702812289</b>, then send screenshot in 💬 chat. Admin activates you.</p>';document.getElementById('p3').appendChild(buy);
 let panel=document.createElement('div');panel.id='adminPanel';document.getElementById('p4').appendChild(panel);
 window.admPaid=async id=>{await updateDoc(doc(db2,"tournament",id),{paid:true});alert('Marked PAID ✅');location.reload()};
 window.admRemove=async id=>{if(confirm('Remove this player from Cup?')){await deleteDoc(doc(db2,"tournament",id));location.reload()}};
