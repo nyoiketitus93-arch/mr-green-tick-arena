@@ -192,4 +192,13 @@ window.wdNo=async id=>{await deleteDoc(doc(db4,"withdraws",id));location.reload(
 setTimeout(async()=>{let ps=await getPlayers();let me=ps.find(p=>p.id==localStorage.meId);document.getElementById('walBal').innerHTML=me?'<h2>KSh '+(me.wallet||0)+'</h2>':'Login to see balance';
 if(me&&me.name=='Mr Green Tick'){let wd=(await getDocs(collection(db4,"withdraws"))).docs.map(d=>({id:d.id,...d.data()}));
 document.getElementById('walAdmin').innerHTML='<hr><h3>👑 Wallet Admin</h3><b>Add prize money:</b>'+ps.map(p=>'<p>'+p.name+' - KSh '+(p.wallet||0)+' <button onclick="addWallet(\''+p.id+'\',\''+p.name+'\')">Add</button></p>').join('')+'<b>Withdraw requests:</b>'+wd.map(w=>'<p>'+w.name+' KSh '+w.amount+' to '+w.phone+'<br><button onclick="wdOk(\''+w.id+'\',\''+w.playerId+'\','+w.amount+')">Sent, Approve</button> <button onclick="wdNo(\''+w.id+'\')">Reject</button></p>').join('')}},2500);
+</script><script>
+let shownN=30,searchQ='';
+let onDiv=document.getElementById('online');
+let ctl=document.createElement('div');
+ctl.innerHTML='<input id="searchP" placeholder="🔍 Search player name"><br><button onclick="shownN+=30;applyList()">Show More Players</button><p id="listInfo" class="small"></p>';
+onDiv.parentNode.insertBefore(ctl,onDiv);
+document.getElementById('searchP').oninput=e=>{searchQ=e.target.value.toLowerCase();shownN=30;applyList()};
+window.applyList=()=>{let items=[...onDiv.children];let match=items.filter(el=>el.innerText.toLowerCase().includes(searchQ));items.forEach(el=>el.style.display='none');match.slice(0,shownN).forEach(el=>el.style.display='');document.getElementById('listInfo').innerText='Showing '+Math.min(shownN,match.length)+' of '+match.length+' players'};
+setInterval(applyList,2000);
 </script></body></html>
