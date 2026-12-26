@@ -82,7 +82,7 @@ alert('🎟️ Slot reserved! Send KSh 50 to 0702812289 and screenshot in chat')
 window.view=id=>{selected=players.find(p=>p.id==id);$('profileCard').style.display='block';
 $('profile').innerHTML=`<h3>${online(selected)?'🟢':'⚪'} ${esc(selected.name)} ${level(selected)}</h3><p>Wins ${selected.wins} | Losses ${selected.losses||0} | Points ${selected.points}</p><p>County: ${esc(selected.county||'-')}<br>${esc(selected.division||'-')}<br>Team Strength: ${esc(selected.strength||'-')}</p><button onclick="requestMatch()">😈 Request Match</button>`;
 $('profileCard').scrollIntoView({behavior:'smooth'})};
-<!--PART3-->window.auth=async()=>{let n=$('name').value.trim(),pw=$('pass').value;
+window.auth=async()=>{let n=$('name').value.trim(),pw=$('pass').value;
 if(!n||pw.length<4)return alert('Username + password (at least 4 characters)');
 await load();let old=players.find(p=>p.name.toLowerCase()==n.toLowerCase());let h=await hash(pw);
 if(mode=='create'){if(old)return alert('Username taken. Tap Login instead');
