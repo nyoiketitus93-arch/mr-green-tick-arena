@@ -201,4 +201,12 @@ onDiv.parentNode.insertBefore(ctl,onDiv);
 document.getElementById('searchP').oninput=e=>{searchQ=e.target.value.toLowerCase();shownN=30;applyList()};
 window.applyList=()=>{let items=[...onDiv.children];let match=items.filter(el=>el.innerText.toLowerCase().includes(searchQ));items.forEach(el=>el.style.display='none');match.slice(0,shownN).forEach(el=>el.style.display='');document.getElementById('listInfo').innerText='Showing '+Math.min(shownN,match.length)+' of '+match.length+' players'};
 setInterval(applyList,2000);
-</script></body></html>
+</script><script>
+setInterval(()=>{let wa=document.getElementById('walAdmin');if(!wa||document.getElementById('searchW'))return;let inp=document.createElement('input');inp.id='searchW';inp.placeholder='🔍 Search player wallet';wa.insertBefore(inp,wa.children[1]||null);inp.oninput=()=>{let q=inp.value.toLowerCase();[...wa.querySelectorAll('p')].forEach(p=>{if(p.innerText.includes('KSh'))p.style.display=p.innerText.toLowerCase().includes(q)?'':'none'})}},2000);
+</script><script type="module">
+import{getApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getFirestore,collection,getDocs,doc,deleteDoc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const db5=getFirestore(getApp());
+window.deletePlayer=async()=>{let n=prompt('Delete player name exactly:');if(!n)return;if(n=='Mr Green Tick'){alert('Cannot delete Admin 👑');return}if(!confirm('Delete '+n+' everywhere? Players, Cup, Big Cup, Wallet'))return;for(let c of["players","tournament","bigcup","revive","revivebig","withdraws"]){let docs=(await getDocs(collection(db5,c))).docs;for(let d of docs){if(d.data().name==n)await deleteDoc(doc(db5,c,d.id))}}alert(n+' deleted 🗑️');location.reload()};
+setInterval(()=>{let wa=document.getElementById('walAdmin');if(!wa||document.getElementById('delBtn')||!wa.innerText.includes('Wallet Admin'))return;let b=document.createElement('button');b.id='delBtn';b.innerText='🗑️ Delete Test Player';b.onclick=deletePlayer;wa.appendChild(b)},2000);
+  </script></body></html>
