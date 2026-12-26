@@ -113,7 +113,7 @@ async function loadRequests(){if(!me)return;let s=await getDocs(collection(db,"r
   if(r.status=='accepted'){let mine=r.fromId==me.id?r.reportFrom:r.reportTo;
    let other=r.fromId==me.id?r.reportTo:r.reportFrom;
    let mins=r.reportTime?Math.max(0,15-Math.floor((Date.now()-r.reportTime)/60000)):15;
-   return `<div class="card">✅ <b>${esc(r.from)} VS ${esc(r.to)}</b><br>Play Friend Match<br>${esc(r.from)} ID: ${esc(r.fromEid)}<br>${esc(r.to)} ID: ${esc(r.toEid)}<hr>
+   return `<div class="card">✅ <b>${esc(r.from)} VS ${esc(r.to)}</b><br>Play Friend Match<br>${esc(r.from)} ID: ${esc(r.fromEid)}<br>${esc(r.to)} ID: ${esc(r.toEid)}<br><button onclick="navigator.clipboard.writeText('${r.fromId==me.id?r.toEid:r.fromEid}');alert('📋 Opponent ID copied! Paste in eFootball Friend Match search')">📋 Copy Opponent ID</button><button class="dark" onclick="location.href='intent://#Intent;package=jp.konami.pesam;end'">🎮 Open eFootball</button><hr>
    ${mine?`<p>⏳ You reported. Opponent has <b>${mins} min</b> to confirm or dispute, else auto-confirm 😈</p>`
    :other?`<p>⚠️ Opponent reported result! You have <b>${mins} min</b> to respond, else auto-confirm and points deducted!</p>
    <button onclick="report('${r.id}',true)">🏆 I Won (Dispute)</button><button class="red" onclick="report('${r.id}',false)">😭 I Lost (Confirm)</button>`
