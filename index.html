@@ -183,7 +183,7 @@ import{getFirestore,collection,getDocs,doc,updateDoc,deleteDoc,addDoc}from"https
 const db4=getFirestore(getApp());
 let wc=document.createElement('div');wc.className='card';
 wc.innerHTML='<h3>👛 My Wallet</h3><div id="walBal">Loading...</div><p>Withdraw fee: <b>KSh 30</b> | Minimum: <b>KSh 100</b></p><button onclick="reqWithdraw()">Withdraw to M-Pesa</button><div id="walAdmin"></div>';
-let prof=[...document.querySelectorAll('div')].filter(d=>/^p\d+$/.test(d.id)).find(d=>/login|logout|my profile/i.test(d.innerText))||document.getElementById('p4');prof.appendChild(wc);
+document.getElementById('p3').appendChild(wc);
 async function getPlayers(){return (await getDocs(collection(db4,"players"))).docs.map(d=>({id:d.id,...d.data()}))}
 window.reqWithdraw=async()=>{let ps=await getPlayers();let me=ps.find(p=>p.id==localStorage.meId);if(!me){alert('Login first');return}let amt=+prompt('Withdraw amount KSh?');if(!amt||amt<100){alert('Minimum KSh 100');return}if((me.wallet||0)<amt+30){alert('Balance low. Need amount + KSh 30 fee');return}let phone=prompt('M-Pesa number:');if(!phone)return;await addDoc(collection(db4,"withdraws"),{name:me.name,playerId:me.id,amount:amt,phone:phone});alert('Request sent 👛 Admin will send M-Pesa');location.reload()};
 window.addWallet=async(id,n)=>{let amt=+prompt('Add KSh to '+n+' wallet?');if(!amt)return;let ps=await getPlayers();let p=ps.find(x=>x.id==id);await updateDoc(doc(db4,"players",id),{wallet:(p.wallet||0)+amt});alert('Added KSh '+amt+' to '+n);location.reload()};
