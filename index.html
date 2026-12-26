@@ -1,18 +1,87 @@
-<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00c853"><title>Mr Green Tick Arena</title><style>body{background:#06130a;color:#fff;font-family:Arial;text-align:center;padding:20px 20px 90px}h1{color:#00e676}input,select,button{width:90%;max-width:400px;padding:14px;margin:7px;border-radius:10px;border:0;font-size:16px}button{background:#00c853;color:#fff;font-weight:bold}table{width:100%;max-width:600px;margin:20px auto;border-collapse:collapse}td,th{padding:12px;border-bottom:1px solid #1b5e20;text-align:left}.card{background:#0d2818;padding:15px;border-radius:15px;margin:15px auto;max-width:600px}.page{display:none}.active{display:block}.nav{position:fixed;bottom:0;left:0;right:0;background:#0d2818;display:flex;padding:10px;gap:8px}.nav button{flex:1;margin:0;background:#123d22}.nav .on{background:#00c853}</style><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></head><body>
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00c853">
+<title>Mr Green Tick Arena</title>
+<style>
+body{background:#06130a;color:#fff;font-family:Arial;text-align:center;padding:16px 16px 90px}
+input,select,button{width:92%;max-width:420px;padding:14px;margin:6px;border-radius:12px;border:0;font-size:16px}
+button{background:#00c853;color:#fff;font-weight:bold}.dark{background:#263238}.red{background:#c62828}
+.card{background:#0d2818;border:1px solid #1b5e20;border-radius:16px;padding:16px;margin:14px auto;max-width:520px}
+.player{text-align:left;cursor:pointer}.small{opacity:.75;font-size:14px}
+</style>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></head><body>
 <h1>✅ Mr Green Tick Arena</h1><p>🇰🇪 Kenya eFootball Arena 🏆</p>
-<div id="home" class="page active"><div class="card"><h2>Join Arena</h2><input id="name" placeholder="Username"><input id="eid" placeholder="eFootball ID"><select id="div"><option>Division 1</option><option>Division 2</option><option>Division 3</option><option>Division 4</option><option selected>Division 5</option><option>Division 6</option><option>Division 7</option><option>Division 8</option><option>Division 9</option></select><button onclick="register()">Join Arena ✅</button><p id="msg"></p></div></div>
-<div id="matchpage" class="page"><div class="card"><h2>Find Match ⚔️</h2><button onclick="findMatch()">Find Match</button><p id="match"></p><input id="winner" placeholder="Winner username"><input id="score" placeholder="Score e.g. 3-1"><button onclick="submitResult()">Submit Result</button></div></div>
-<div id="boardpage" class="page"><div class="card"><h2>🏆 Leaderboard</h2><table><tr><th>#</th><th>Player</th><th>Wins</th><th>Points</th></tr><tbody id="board"></tbody></table></div></div>
-<div class="nav"><button id="b-home" class="on" onclick="show('home')">🏠 Home</button><button id="b-matchpage" onclick="show('matchpage')">⚔️ Match</button><button id="b-boardpage" onclick="show('boardpage')">🏆 Board</button></div>
-<script>function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('on'));document.getElementById(id).classList.add('active');document.getElementById('b-'+id).classList.add('on');}</script>
+
+<div class="card"><h2>Join / Login</h2>
+<input id="name" placeholder="Username"><input id="eid" placeholder="eFootball ID">
+<input id="county" placeholder="County e.g. Murang'a">
+<select id="div"><option>Division 1</option><option>Division 2</option><option>Division 3</option><option>Division 4</option><option selected>Division 5</option><option>Division 6</option><option>Division 7</option><option>Division 8</option><option>Division 9</option></select>
+<input id="strength" type="number" placeholder="Team Strength e.g. 3150">
+<button onclick="register()">Join Arena ✅</button><p id="msg"></p></div>
+
+<div class="card"><h2>🟢 Players Online</h2><p class="small">Tap a player to view profile</p><div id="online">Loading...</div></div>
+<div class="card" id="profileCard" style="display:none"><h2>Player Profile</h2><div id="profile"></div></div>
+<div class="card"><h2>⚔️ Match Requests</h2><div id="requests">Login first</div></div>
+<div class="card"><h2>🏆 Leaderboard</h2><div id="board"></div></div>
+
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getFirestore,collection,addDoc,getDocs,doc,updateDoc,query,orderBy}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const db=getFirestore(initializeApp({apiKey:"AIzaSyD-fsLqjHMRwauOUVPDDeoyfC_Y2FJY6lE",authDomain:"mr-green-tick-arena.firebaseapp.com",projectId:"mr-green-tick-arena",storageBucket:"mr-green-tick-arena.firebasestorage.app",messagingSenderId:"368105553368",appId:"1:368105553368:web:f13cdbdbd01188c6fa06ad"}));
-let players=[];
-async function load(){let s=await getDocs(query(collection(db,"players"),orderBy("points","desc")));players=s.docs.map(d=>({id:d.id,...d.data()}));document.getElementById('board').innerHTML=players.map((p,i)=>'<tr><td>'+(i+1)+'</td><td><b>'+p.name+'</b><br>'+(p.division||'')+' '+(p.eid||'')+'</td><td>'+p.wins+' wins</td><td>'+p.points+' pts</td></tr>').join('');}
-window.register=async()=>{let n=document.getElementById('name').value.trim(),e=document.getElementById('eid').value.trim(),d=document.getElementById('div').value;if(!n)return alert('Enter username');await load();if(players.find(p=>p.name==n))return document.getElementById('msg').innerText='Name taken';await addDoc(collection(db,"players"),{name:n,eid:e,division:d,points:1000,wins:0});document.getElementById('msg').innerText='Karibu '+n+'! You are in Arena ✅';load();};
-window.findMatch=async()=>{await load();if(players.length<2)return document.getElementById('match').innerText='Need at least 2 players';let a=players[Math.floor(Math.random()*players.length)],b=a;while(b.name==a.name)b=players[Math.floor(Math.random()*players.length)];document.getElementById('match').innerHTML='<b>'+a.name+'</b> VS <b>'+b.name+'</b><br>Play Friend Match in eFootball, then submit result';};
-window.submitResult=async()=>{let wname=document.getElementById('winner').value.trim();await load();let w=players.find(p=>p.name==wname);if(!w)return alert('Winner not registered');await updateDoc(doc(db,"players",w.id),{points:w.points+25,wins:w.wins+1});alert(w.name+' +25 points!');load();};
-load();
+const db=getFirestore(initializeApp({apiKey:"AIzaSyD-fsLqjHMRwauOUVPDDeoyfC_Y2FJY6IE",authDomain:"mr-green-tick-arena.firebaseapp.com",projectId:"mr-green-tick-arena",storageBucket:"mr-green-tick-arena.firebasestorage.app",messagingSenderId:"368105553368",appId:"1:368105553368:web:f13cdbdbd01188c6fa06ad"}));
+let players=[],me=null,selected=null;
+const $=id=>document.getElementById(id);
+const level=p=>p.wins>=15?'👑 Tick King':p.wins>=5?'🔥 Pro Tick':p.wins>=1?'✅ Verified':'🟢 Rookie';
+const online=p=>Date.now()-(p.lastSeen||0)<70000;
+
+async function load(){
+ let s=await getDocs(query(collection(db,"players"),orderBy("points","desc")));
+ players=s.docs.map(d=>({id:d.id,losses:0,...d.data()}));
+ if(me)me=players.find(p=>p.id==me.id)||me;
+ $('online').innerHTML=players.map(p=>`<div class="card player" onclick="view('${p.id}')">
+ ${online(p)?'🟢':'⚪'} <b>${p.name}</b> ${level(p)}<br>
+ <span class="small">${online(p)?'Online now':'Last seen '+(p.lastSeen?Math.max(1,Math.round((Date.now()-p.lastSeen)/60000))+' min ago':'unknown')} | ${p.county||'Kenya'} | ${p.division||''}</span></div>`).join('');
+ $('board').innerHTML=players.map((p,i)=>`<p>#${i+1} <b>${p.name}</b> ${level(p)}<br>${p.wins} wins | ${p.points} pts</p>`).join('');
+ loadRequests();
+}
+window.view=id=>{
+ selected=players.find(p=>p.id==id);$('profileCard').style.display='block';
+ $('profile').innerHTML=`<h3>${online(selected)?'🟢':'⚪'} ${selected.name} ${level(selected)}</h3>
+ <p>Wins ${selected.wins} | Losses ${selected.losses||0} | Points ${selected.points}</p>
+ <p>County: ${selected.county||'-'}<br>${selected.division||'-'}<br>Team Strength: ${selected.strength||'-'}</p>
+ <p class="small">eFootball ID hidden until match accepted</p>
+ <button onclick="requestMatch()">😈 Request Match</button>`;
+ $('profileCard').scrollIntoView({behavior:'smooth'});
+};
+window.register=async()=>{
+ let n=$('name').value.trim(),e=$('eid').value.trim();
+ if(!n||!e)return alert('Enter username + eFootball ID');
+ await load();let old=players.find(p=>p.name.toLowerCase()==n.toLowerCase());
+ let data={name:n,eid:e,county:$('county').value.trim(),division:$('div').value,strength:$('strength').value,lastSeen:Date.now()};
+ if(old){await updateDoc(doc(db,"players",old.id),data);me={...old,...data}}
+ else{let r=await addDoc(collection(db,"players"),{...data,points:1000,wins:0,losses:0});me={id:r.id,...data,wins:0,points:1000}}
+ localStorage.meId=me.id;$('msg').innerText='Karibu '+n+'! You are 🟢 Online';load();
+};
+async function heartbeat(){if(me)await updateDoc(doc(db,"players",me.id),{lastSeen:Date.now()})}
+setInterval(heartbeat,20000);setInterval(load,15000);
+
+window.requestMatch=async()=>{
+ if(!me)return alert('Join/Login first');
+ if(selected.id==me.id)return alert('😂 You cannot play yourself');
+ await addDoc(collection(db,"requests"),{from:me.name,fromId:me.id,fromEid:me.eid,to:selected.name,toId:selected.id,toEid:selected.eid,status:'pending',time:Date.now()});
+ alert('⚔️ Request sent to '+selected.name);
+};
+async function loadRequests(){
+ if(!me)return;
+ let s=await getDocs(collection(db,"requests"));
+ let reqs=s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>(r.toId==me.id||r.fromId==me.id)&&Date.now()-r.time<3600000);
+ $('requests').innerHTML=reqs.map(r=>{
+  if(r.toId==me.id&&r.status=='pending')return `<div class="card"><b>${r.from}</b> wants to play you!
+   <button onclick="answer('${r.id}','accepted')">Accept ✅</button>
+   <button class="red" onclick="answer('${r.id}','declined')">Decline</button></div>`;
+  if(r.status=='accepted')return `<div class="card">✅ <b>${r.from} VS ${r.to}</b><br>Play Friend Match in eFootball<br>
+   ${r.from} ID: ${r.fromEid}<br>${r.to} ID: ${r.toEid}</div>`;
+  return `<p class="small">${r.from} → ${r.to}: ${r.status}</p>`;
+ }).join('')||'No requests yet';
+}
+window.answer=async(id,status)=>{await updateDoc(doc(db,"requests",id),{status});load()};
+load().then(()=>{let id=localStorage.meId;if(id){me=players.find(p=>p.id==id);if(me){heartbeat();load()}}});
 </script></body></html>
