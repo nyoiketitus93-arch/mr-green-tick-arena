@@ -33,11 +33,12 @@ nav button{flex:1;border-radius:0;margin:0;background:transparent;padding:16px 4
 <button id="tabLogin" class="dark" onclick="authMode('login')">Login</button>
 <input id="name" placeholder="Username">
 <input id="pass" type="password" placeholder="Password">
-<div id="createFields">
-<input id="eid" placeholder="eFootball ID"><input id="county" placeholder="County e.g. Murang'a">
+<div id="eidBox"><input id="eid" placeholder="eFootball ID"></div>
+<div id="extraFields"><input id="county" placeholder="County e.g. Murang'a">
 <select id="div"><option>Division 1</option><option>Division 2</option><option>Division 3</option><option>Division 4</option><option selected>Division 5</option><option>Division 6</option><option>Division 7</option><option>Division 8</option><option>Division 9</option></select>
 <input id="strength" type="number" placeholder="Team Strength e.g. 3150"></div>
-<button id="authBtn" onclick="auth()">Create My Account ✅</button></div>
+<button id="authBtn" onclick="auth()">Create My Account ✅</button>
+<button id="forgotBtn" class="dark" onclick="authMode('forgot')">Forgot Password?</button></div>
 <button id="logoutBtn" class="red" style="display:none" onclick="logout()">Logout</button>
 <p id="msg"></p></div>
 <div class="card"><h2>⚔️ Match Requests</h2><div id="requests">Login first</div></div></section>
@@ -61,8 +62,12 @@ const online=p=>Date.now()-(p.lastSeen||0)<70000;
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function hash(t){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 window.go=n=>{[1,2,3].forEach(i=>{$('p'+i).classList.toggle('active',i==n);$('n'+i).classList.toggle('on',i==n)});window.scrollTo(0,0)};
-window.authMode=m=>{mode=m;$('createFields').style.display=m=='create'?'block':'none';
- $('authBtn').innerText=m=='create'?'Create My Account ✅':'Login ✅';
+window.authMode=m=>{mode=m;
+ $('eidBox').style.display=m=='login'?'none':'block';
+ $('extraFields').style.display=m=='create'?'block':'none';
+ $('pass').placeholder=m=='forgot'?'New Password':'Password';
+ $('eid').placeholder=m=='forgot'?'Your eFootball ID (proof it is you)':'eFootball ID';
+ $('authBtn').innerText=m=='create'?'Create My Account ✅':m=='login'?'Login ✅':'Reset Password 🔑';
  $('tabCreate').className=m=='create'?'':'dark';$('tabLogin').className=m=='login'?'':'dark'};
 
 async function load(){let s=await getDocs(query(collection(db,"players"),orderBy("points","desc")));
@@ -84,10 +89,16 @@ window.auth=async()=>{let n=$('name').value.trim(),pw=$('pass').value;
    let e=$('eid').value.trim();if(!e)return alert('Enter eFootball ID');
    let data={name:n,passHash:h,eid:e,county:$('county').value.trim(),division:$('div').value,strength:$('strength').value,lastSeen:Date.now(),points:1000,wins:0,losses:0};
    let r=await addDoc(collection(db,"players"),data);me={id:r.id,...data};
- }else{
+ }else if(mode=='login'){
    if(!old)return alert('Account not found. Tap Create Account');
    if(old.passHash&&old.passHash!=h)return alert('❌ Wrong password');
    await updateDoc(doc(db,"players",old.id),{passHash:h,lastSeen:Date.now()});me={...old,passHash:h};
+ }else{
+   if(!old)return alert('Account not found');
+   if(String(old.eid||'').trim().toLowerCase()!=$('eid').value.trim().toLowerCase())
+     return alert('❌ eFootball ID does not match this account');
+   await updateDoc(doc(db,"players",old.id),{passHash:h,lastSeen:Date.now()});me={...old,passHash:h};
+   alert('🔑 Password reset successful!');
  }
  localStorage.meId=me.id;$('msg').innerText='Karibu '+me.name+'! 🟢 Online';await load();go(1)};
 window.logout=async()=>{if(me)await updateDoc(doc(db,"players",me.id),{lastSeen:0});
