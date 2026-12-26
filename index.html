@@ -45,7 +45,7 @@ nav button{flex:1;border-radius:0;margin:0;background:transparent;padding:16px 2
 <div id="popup"><div class="card"><h2>⚔️ Match Request!</h2><p id="popupText"></p>
 <button onclick="popupAnswer('accepted')">Accept ✅</button><button class="red" onclick="popupAnswer('declined')">Decline</button></div></div>
 <nav><button id="n1" class="on" onclick="go(1)">🏠 Home</button><button id="n2" onclick="go(2)">🏆 Board</button><button id="n4" onclick="go(4)">💰 Cup</button><button id="n3" onclick="go(3)">👤 Profile</button></nav>
-<!--PART2--><script type="module">
+<script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getFirestore,collection,addDoc,getDocs,doc,updateDoc,getDoc,query,orderBy,limit}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const db=getFirestore(initializeApp({apiKey:"AIzaSyD-fsLqjHMRwauOUVPDDeoyfC_Y2FJY6IE",authDomain:"mr-green-tick-arena.firebaseapp.com",projectId:"mr-green-tick-arena",storageBucket:"mr-green-tick-arena.firebasestorage.app",messagingSenderId:"368105553368",appId:"1:368105553368:web:f13cdbdbd01188c6fa06ad"}));
