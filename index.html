@@ -1,24 +1,30 @@
 <!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#00c853"><title>Mr Green Tick Arena</title>
 <style>
-body{background:#06130a;color:#fff;font-family:Arial;text-align:center;padding:16px 16px 90px}
+*{box-sizing:border-box}body{margin:0;color:#fff;font-family:Arial;text-align:center;padding:16px 14px 92px;min-height:100vh;
+background:radial-gradient(circle at 50% 38%,transparent 0 105px,rgba(255,255,255,.20) 106px 108px,transparent 109px),
+linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.18)) center/2px 100% no-repeat,
+repeating-linear-gradient(90deg,#073d1c 0 55px,#0a5226 55px 110px);background-attachment:fixed}
+body:before{content:"✅";position:fixed;inset:0;display:grid;place-items:center;font-size:72vw;opacity:.10;pointer-events:none;z-index:0}
+body:after{content:"⚽  🇰🇪  ⚽";position:fixed;top:46%;left:0;right:0;font-size:42px;opacity:.13;pointer-events:none}
+h1{position:relative;z-index:1;margin:8px;font-size:34px;text-shadow:0 0 18px #00ff66,0 3px 0 #000}
+.sub{position:relative;z-index:1;font-weight:bold;letter-spacing:1px}
 input,select,button{width:92%;max-width:420px;padding:14px;margin:6px;border-radius:12px;border:0;font-size:16px}
-button{background:#00c853;color:#fff;font-weight:bold}.red{background:#c62828}
-.card{background:#0d2818;border:1px solid #1b5e20;border-radius:16px;padding:16px;margin:14px auto;max-width:520px}
-.player{text-align:left;cursor:pointer}.small{opacity:.75;font-size:14px}.page{display:none}.active{display:block}
-nav{position:fixed;bottom:0;left:0;right:0;background:#0d2818;display:flex}
-nav button{flex:1;border-radius:0;margin:0;background:#0d2818;padding:16px 4px}nav button.on{background:#00c853}
+button{background:linear-gradient(90deg,#00c853,#64dd17);color:#fff;font-weight:bold;box-shadow:0 0 14px rgba(0,255,100,.45)}
+.red{background:linear-gradient(90deg,#c62828,#ff5252)}
+.card{position:relative;z-index:1;background:rgba(3,25,12,.78);backdrop-filter:blur(5px);border:1px solid rgba(0,255,120,.55);
+border-radius:18px;padding:16px;margin:14px auto;max-width:520px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.player{text-align:left;cursor:pointer}.small{opacity:.82;font-size:14px}.page{display:none}.active{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;background:rgba(3,25,12,.94);display:flex;z-index:5;border-top:2px solid #00c853}
+nav button{flex:1;border-radius:0;margin:0;background:transparent;box-shadow:none;padding:16px 4px}nav button.on{background:#00c853}
 </style><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></head><body>
-<h1>✅ Mr Green Tick Arena</h1><p>🇰🇪 Kenya eFootball Arena 🏆</p>
+<h1>✅ Mr Green Tick Arena</h1><p class="sub">🇰🇪 KENYA eFOOTBALL ARENA 🏆</p>
 
 <section id="p1" class="page active">
 <div class="card"><h2>🟢 Players Online</h2><p class="small">Tap a player to view profile</p><div id="online">Loading...</div></div>
-<div class="card" id="profileCard" style="display:none"><h2>Player Profile</h2><div id="profile"></div></div>
-</section>
+<div class="card" id="profileCard" style="display:none"><h2>Player Profile</h2><div id="profile"></div></div></section>
 
-<section id="p2" class="page">
-<div class="card"><h2>🏆 Leaderboard</h2><div id="board"></div></div>
-</section>
+<section id="p2" class="page"><div class="card"><h2>🏆 Leaderboard</h2><div id="board"></div></div></section>
 
 <section id="p3" class="page">
 <div class="card"><h2>👤 My Profile</h2><div id="myprofile" class="small">Login below</div>
@@ -27,14 +33,9 @@ nav button{flex:1;border-radius:0;margin:0;background:#0d2818;padding:16px 4px}n
 <select id="div"><option>Division 1</option><option>Division 2</option><option>Division 3</option><option>Division 4</option><option selected>Division 5</option><option>Division 6</option><option>Division 7</option><option>Division 8</option><option>Division 9</option></select>
 <input id="strength" type="number" placeholder="Team Strength e.g. 3150">
 <button onclick="register()">Join / Login ✅</button><p id="msg"></p></div>
-<div class="card"><h2>⚔️ Match Requests</h2><div id="requests">Login first</div></div>
-</section>
+<div class="card"><h2>⚔️ Match Requests</h2><div id="requests">Login first</div></div></section>
 
-<nav>
-<button id="n1" class="on" onclick="go(1)">🏠 Home</button>
-<button id="n2" onclick="go(2)">🏆 Board</button>
-<button id="n3" onclick="go(3)">👤 Profile</button>
-</nav>
+<nav><button id="n1" class="on" onclick="go(1)">🏠 Home</button><button id="n2" onclick="go(2)">🏆 Board</button><button id="n3" onclick="go(3)">👤 Profile</button></nav>
 
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -44,16 +45,12 @@ let players=[],me=null,selected=null;const $=id=>document.getElementById(id);
 const level=p=>p.wins>=15?'👑 Tick King':p.wins>=5?'🔥 Pro Tick':p.wins>=1?'✅ Verified':'🟢 Rookie';
 const online=p=>Date.now()-(p.lastSeen||0)<70000;
 window.go=n=>{[1,2,3].forEach(i=>{$('p'+i).classList.toggle('active',i==n);$('n'+i).classList.toggle('on',i==n)});window.scrollTo(0,0)};
-
-async function load(){
- let s=await getDocs(query(collection(db,"players"),orderBy("points","desc")));
- players=s.docs.map(d=>({id:d.id,losses:0,...d.data()}));
- if(me)me=players.find(p=>p.id==me.id)||me;
+async function load(){let s=await getDocs(query(collection(db,"players"),orderBy("points","desc")));
+ players=s.docs.map(d=>({id:d.id,losses:0,...d.data()}));if(me)me=players.find(p=>p.id==me.id)||me;
  $('online').innerHTML=players.map(p=>`<div class="card player" onclick="view('${p.id}')">${online(p)?'🟢':'⚪'} <b>${p.name}</b> ${level(p)}<br><span class="small">${online(p)?'Online now':'Last seen '+(p.lastSeen?Math.max(1,Math.round((Date.now()-p.lastSeen)/60000))+' min ago':'unknown')} | ${p.county||'Kenya'} | ${p.division||''}</span></div>`).join('');
- $('board').innerHTML=players.map((p,i)=>`<p>#${i+1} <b>${p.name}</b> ${level(p)}<br>${p.wins} wins | ${p.points} pts</p>`).join('');
+ $('board').innerHTML=players.map((p,i)=>`<p>${i==0?'👑':i==1?'🥈':i==2?'🥉':'#'+(i+1)} <b>${p.name}</b> ${level(p)}<br>${p.wins} wins | ${p.points} pts</p>`).join('');
  if(me)$('myprofile').innerHTML=`🟢 <b>${me.name}</b> ${level(me)}<br>Wins ${me.wins} | Losses ${me.losses||0} | ${me.points} pts<br>${me.county||''} | ${me.division||''} | Strength ${me.strength||'-'}`;
- loadRequests();
-}
+ loadRequests()}
 window.view=id=>{selected=players.find(p=>p.id==id);$('profileCard').style.display='block';
  $('profile').innerHTML=`<h3>${online(selected)?'🟢':'⚪'} ${selected.name} ${level(selected)}</h3><p>Wins ${selected.wins} | Losses ${selected.losses||0} | Points ${selected.points}</p><p>County: ${selected.county||'-'}<br>${selected.division||'-'}<br>Team Strength: ${selected.strength||'-'}</p><p class="small">eFootball ID hidden until match accepted</p><button onclick="requestMatch()">😈 Request Match</button>`;
  $('profileCard').scrollIntoView({behavior:'smooth'})};
