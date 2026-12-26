@@ -20,41 +20,34 @@ nav button{flex:1;border-radius:0;margin:0;background:transparent;padding:16px 4
 #popup{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:40;place-items:center;padding:18px}
 </style><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></head><body>
 <h1>✅ Mr Green Tick Arena</h1><p class="sub">🇰🇪 KENYA eFOOTBALL ARENA 🏆</p>
-
 <section id="p1" class="page active">
 <div class="card"><h2>🟢 Players Online</h2><p class="small">Tap a player to view profile</p><div id="online">Loading...</div></div>
 <div class="card" id="profileCard" style="display:none"><h2>Player Profile</h2><div id="profile"></div></div></section>
 <section id="p2" class="page"><div class="card"><h2>🏆 Leaderboard</h2><div id="board"></div></div></section>
-
 <section id="p3" class="page">
 <div class="card"><h2>👤 My Profile</h2><div id="myprofile" class="small">Not logged in</div>
 <div id="authBox">
 <button id="tabCreate" onclick="authMode('create')">Create Account</button>
 <button id="tabLogin" class="dark" onclick="authMode('login')">Login</button>
-<input id="name" placeholder="Username">
-<input id="pass" type="password" placeholder="Password">
+<input id="name" placeholder="Username"><input id="pass" type="password" placeholder="Password">
 <div id="eidBox"><input id="eid" placeholder="eFootball ID"></div>
 <div id="extraFields"><input id="county" placeholder="County e.g. Murang'a">
 <select id="div"><option>Division 1</option><option>Division 2</option><option>Division 3</option><option>Division 4</option><option selected>Division 5</option><option>Division 6</option><option>Division 7</option><option>Division 8</option><option>Division 9</option></select>
 <input id="strength" type="number" placeholder="Team Strength e.g. 3150"></div>
 <button id="authBtn" onclick="auth()">Create My Account ✅</button>
-<button id="forgotBtn" class="dark" onclick="authMode('forgot')">Forgot Password?</button></div>
-<button id="logoutBtn" class="red" style="display:none" onclick="logout()">Logout</button>
-<p id="msg"></p></div>
+<button class="dark" onclick="authMode('forgot')">Forgot Password?</button></div>
+<button id="logoutBtn" class="red" style="display:none" onclick="logout()">Logout</button><p id="msg"></p></div>
 <div class="card"><h2>⚔️ Match Requests</h2><div id="requests">Login first</div></div></section>
-
 <button id="chatBtn" onclick="openChat()">💬</button>
 <div id="chatBox"><h2>💬 Arena Group Chat</h2><div id="msgs">Loading chat...</div>
 <input id="chatInput" placeholder="Type message..." onkeydown="if(event.key=='Enter')sendChat()">
 <button onclick="sendChat()">Send ➤</button><button class="red" onclick="chatBox.style.display='none'">Close</button></div>
 <div id="popup"><div class="card"><h2>⚔️ Match Request!</h2><p id="popupText"></p>
 <button onclick="popupAnswer('accepted')">Accept ✅</button><button class="red" onclick="popupAnswer('declined')">Decline</button></div></div>
-
 <nav><button id="n1" class="on" onclick="go(1)">🏠 Home</button><button id="n2" onclick="go(2)">🏆 Board</button><button id="n3" onclick="go(3)">👤 Profile</button></nav>
-
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getFirestore,collection,addDoc,getDocs,doc,updateDoc,query,orderBy,limit}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,collection,addDoc,getDocs,doc,updateDoc,getDoc,query,orderBy,limit}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const db=getFirestore(initializeApp({apiKey:"AIzaSyD-fsLqjHMRwauOUVPDDeoyfC_Y2FJY6IE",authDomain:"mr-green-tick-arena.firebaseapp.com",projectId:"mr-green-tick-arena",storageBucket:"mr-green-tick-arena.firebasestorage.app",messagingSenderId:"368105553368",appId:"1:368105553368:web:f13cdbdbd01188c6fa06ad"}));
 let players=[],me=null,selected=null,popupId=null,seenReq=new Set(),mode='create';const $=id=>document.getElementById(id);
 const level=p=>p.wins>=15?'👑 Tick King':p.wins>=5?'🔥 Pro Tick':p.wins>=1?'✅ Verified':'🟢 Rookie';
@@ -62,65 +55,85 @@ const online=p=>Date.now()-(p.lastSeen||0)<70000;
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function hash(t){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 window.go=n=>{[1,2,3].forEach(i=>{$('p'+i).classList.toggle('active',i==n);$('n'+i).classList.toggle('on',i==n)});window.scrollTo(0,0)};
-window.authMode=m=>{mode=m;
- $('eidBox').style.display=m=='login'?'none':'block';
- $('extraFields').style.display=m=='create'?'block':'none';
- $('pass').placeholder=m=='forgot'?'New Password':'Password';
- $('eid').placeholder=m=='forgot'?'Your eFootball ID (proof it is you)':'eFootball ID';
+window.authMode=m=>{mode=m;$('eidBox').style.display=m=='login'?'none':'block';$('extraFields').style.display=m=='create'?'block':'none';
+ $('pass').placeholder=m=='forgot'?'New Password':'Password';$('eid').placeholder=m=='forgot'?'Your eFootball ID (proof it is you)':'eFootball ID';
  $('authBtn').innerText=m=='create'?'Create My Account ✅':m=='login'?'Login ✅':'Reset Password 🔑';
  $('tabCreate').className=m=='create'?'':'dark';$('tabLogin').className=m=='login'?'':'dark'};
-
 async function load(){let s=await getDocs(query(collection(db,"players"),orderBy("points","desc")));
  players=s.docs.map(d=>({id:d.id,losses:0,...d.data()}));if(me)me=players.find(p=>p.id==me.id)||me;
  $('online').innerHTML=players.map(p=>`<div class="card player" onclick="view('${p.id}')">${online(p)?'🟢':'⚪'} <b>${esc(p.name)}</b> ${level(p)}<br><span class="small">${online(p)?'Online now':'Last seen '+(p.lastSeen?Math.max(1,Math.round((Date.now()-p.lastSeen)/60000))+' min ago':'unknown')} | ${esc(p.county||'Kenya')} | ${esc(p.division||'')}</span></div>`).join('');
- $('board').innerHTML=players.map((p,i)=>`<p>${i==0?'👑':i==1?'🥈':i==2?'🥉':'#'+(i+1)} <b>${esc(p.name)}</b> ${level(p)}<br>${p.wins} wins | ${p.points} pts</p>`).join('');
+ $('board').innerHTML=players.map((p,i)=>`<p>${i==0?'👑':i==1?'🥈':i==2?'🥉':'#'+(i+1)} <b>${esc(p.name)}</b> ${level(p)}<br>${p.wins} wins | ${p.losses||0} losses | ${p.points} pts</p>`).join('');
  if(me){$('myprofile').innerHTML=`🟢 <b>${esc(me.name)}</b> ${level(me)}<br>Wins ${me.wins} | Losses ${me.losses||0} | ${me.points} pts<br>${esc(me.county||'')} | ${esc(me.division||'')} | Strength ${esc(me.strength||'-')}`;
- $('authBox').style.display='none';$('logoutBtn').style.display='block'}
- loadRequests()}
+ $('authBox').style.display='none';$('logoutBtn').style.display='block'}loadRequests()}
 window.view=id=>{selected=players.find(p=>p.id==id);$('profileCard').style.display='block';
  $('profile').innerHTML=`<h3>${online(selected)?'🟢':'⚪'} ${esc(selected.name)} ${level(selected)}</h3><p>Wins ${selected.wins} | Losses ${selected.losses||0} | Points ${selected.points}</p><p>County: ${esc(selected.county||'-')}<br>${esc(selected.division||'-')}<br>Team Strength: ${esc(selected.strength||'-')}</p><button onclick="requestMatch()">😈 Request Match</button>`;
  $('profileCard').scrollIntoView({behavior:'smooth'})};
-
 window.auth=async()=>{let n=$('name').value.trim(),pw=$('pass').value;
  if(!n||pw.length<4)return alert('Username + password (at least 4 characters)');
  await load();let old=players.find(p=>p.name.toLowerCase()==n.toLowerCase());let h=await hash(pw);
- if(mode=='create'){
-   if(old)return alert('😂 Username taken. Tap Login instead');
-   let e=$('eid').value.trim();if(!e)return alert('Enter eFootball ID');
-   let data={name:n,passHash:h,eid:e,county:$('county').value.trim(),division:$('div').value,strength:$('strength').value,lastSeen:Date.now(),points:1000,wins:0,losses:0};
-   let r=await addDoc(collection(db,"players"),data);me={id:r.id,...data};
- }else if(mode=='login'){
-   if(!old)return alert('Account not found. Tap Create Account');
-   if(old.passHash&&old.passHash!=h)return alert('❌ Wrong password');
-   await updateDoc(doc(db,"players",old.id),{passHash:h,lastSeen:Date.now()});me={...old,passHash:h};
- }else{
-   if(!old)return alert('Account not found');
-   if(String(old.eid||'').trim().toLowerCase()!=$('eid').value.trim().toLowerCase())
-     return alert('❌ eFootball ID does not match this account');
-   await updateDoc(doc(db,"players",old.id),{passHash:h,lastSeen:Date.now()});me={...old,passHash:h};
-   alert('🔑 Password reset successful!');
- }
+ if(mode=='create'){if(old)return alert('😂 Username taken. Tap Login instead');
+  let e=$('eid').value.trim();if(!e)return alert('Enter eFootball ID');
+  let data={name:n,passHash:h,eid:e,county:$('county').value.trim(),division:$('div').value,strength:$('strength').value,lastSeen:Date.now(),points:1000,wins:0,losses:0};
+  let r=await addDoc(collection(db,"players"),data);me={id:r.id,...data};
+ }else if(mode=='login'){if(!old)return alert('Account not found. Tap Create Account');
+  if(old.passHash&&old.passHash!=h)return alert('❌ Wrong password');
+  await updateDoc(doc(db,"players",old.id),{passHash:h,lastSeen:Date.now()});me={...old,passHash:h};
+ }else{if(!old)return alert('Account not found');
+  if(String(old.eid||'').trim().toLowerCase()!=$('eid').value.trim().toLowerCase())return alert('❌ eFootball ID does not match this account');
+  await updateDoc(doc(db,"players",old.id),{passHash:h,lastSeen:Date.now()});me={...old,passHash:h};alert('🔑 Password reset successful!')}
  localStorage.meId=me.id;$('msg').innerText='Karibu '+me.name+'! 🟢 Online';await load();go(1)};
-window.logout=async()=>{if(me)await updateDoc(doc(db,"players",me.id),{lastSeen:0});
- me=null;localStorage.removeItem('meId');location.reload()};
+window.logout=async()=>{if(me)await updateDoc(doc(db,"players",me.id),{lastSeen:0});me=null;localStorage.removeItem('meId');location.reload()};
 async function heartbeat(){if(me)await updateDoc(doc(db,"players",me.id),{lastSeen:Date.now()})}
 setInterval(heartbeat,20000);setInterval(load,8000);
 window.requestMatch=async()=>{if(!me){alert('Login in Profile first');return go(3)}
  if(selected.id==me.id)return alert('😂 You cannot play yourself');
  await addDoc(collection(db,"requests"),{from:me.name,fromId:me.id,fromEid:me.eid,to:selected.name,toId:selected.id,toEid:selected.eid,status:'pending',time:Date.now()});
  alert('⚔️ Request sent to '+selected.name)};
+async function finalize(r,winnerId){
+ let ref=doc(db,"requests",r.id);let cur=(await getDoc(ref)).data();
+ if(cur.status!='accepted')return;
+ await updateDoc(ref,{status:'completing'});
+ let loserId=winnerId==r.fromId?r.toId:r.fromId;
+ let w=(await getDoc(doc(db,"players",winnerId))).data(),l=(await getDoc(doc(db,"players",loserId))).data();
+ await updateDoc(doc(db,"players",winnerId),{wins:(w.wins||0)+1,points:(w.points||1000)+30});
+ await updateDoc(doc(db,"players",loserId),{losses:(l.losses||0)+1,points:Math.max(0,(l.points||1000)-15)});
+ await updateDoc(ref,{status:'completed',winnerName:w.name});}
 async function loadRequests(){if(!me)return;let s=await getDocs(collection(db,"requests"));
- let reqs=s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>(r.toId==me.id||r.fromId==me.id)&&Date.now()-r.time<3600000);
+ let reqs=s.docs.map(d=>({id:d.id,...d.data()})).filter(r=>(r.toId==me.id||r.fromId==me.id)&&Date.now()-r.time<86400000);
+ for(let r of reqs){let one=r.reportFrom||r.reportTo;
+  if(r.status=='accepted'&&one&&!(r.reportFrom&&r.reportTo)&&r.reportTime&&Date.now()-r.reportTime>15*60000){
+   await finalize(r,one);r.status='completed';}}
  let pending=reqs.filter(r=>r.toId==me.id&&r.status=='pending');
- $('n3').innerHTML='👤 Profile'+(pending.length?' 🔴'+pending.length:'');
+ let needConfirm=reqs.filter(r=>r.status=='accepted'&&((r.fromId==me.id&&r.reportTo&&!r.reportFrom)||(r.toId==me.id&&r.reportFrom&&!r.reportTo)));
+ $('n3').innerHTML='👤 Profile'+((pending.length+needConfirm.length)?' 🔴'+(pending.length+needConfirm.length):'');
  let fresh=pending.find(r=>!seenReq.has(r.id));
  if(fresh){seenReq.add(fresh.id);popupId=fresh.id;$('popupText').innerText=fresh.from+' wants to play you!';$('popup').style.display='grid';navigator.vibrate&&navigator.vibrate([200,100,200])}
  $('requests').innerHTML=reqs.map(r=>{
   if(r.toId==me.id&&r.status=='pending')return `<div class="card"><b>${esc(r.from)}</b> wants to play you!<button onclick="answer('${r.id}','accepted')">Accept ✅</button><button class="red" onclick="answer('${r.id}','declined')">Decline</button></div>`;
-  if(r.status=='accepted')return `<div class="card">✅ <b>${esc(r.from)} VS ${esc(r.to)}</b><br>Play Friend Match<br>${esc(r.from)} ID: ${esc(r.fromEid)}<br>${esc(r.to)} ID: ${esc(r.toEid)}</div>`;
+  if(r.status=='accepted'){let mine=r.fromId==me.id?r.reportFrom:r.reportTo;
+   let other=r.fromId==me.id?r.reportTo:r.reportFrom;
+   let mins=r.reportTime?Math.max(0,15-Math.floor((Date.now()-r.reportTime)/60000)):15;
+   return `<div class="card">✅ <b>${esc(r.from)} VS ${esc(r.to)}</b><br>Play Friend Match<br>${esc(r.from)} ID: ${esc(r.fromEid)}<br>${esc(r.to)} ID: ${esc(r.toEid)}<hr>
+   ${mine?`<p>⏳ You reported. Opponent has <b>${mins} min</b> to confirm or dispute, else auto-confirm 😈</p>`
+   :other?`<p>⚠️ Opponent reported result! You have <b>${mins} min</b> to respond, else auto-confirm and points deducted!</p>
+   <button onclick="report('${r.id}',true)">🏆 I Won (Dispute)</button><button class="red" onclick="report('${r.id}',false)">😭 I Lost (Confirm)</button>`
+   :`<p><b>After match, report result:</b></p><button onclick="report('${r.id}',true)">🏆 I Won</button><button class="red" onclick="report('${r.id}',false)">😭 I Lost</button>`}</div>`}
+  if(r.status=='completed')return `<div class="card">🏁 <b>${esc(r.from)} VS ${esc(r.to)}</b><br>Winner: <b>${esc(r.winnerName||'')}</b> +30 pts</div>`;
+  if(r.status=='disputed')return `<div class="card">⚠️ <b>${esc(r.from)} VS ${esc(r.to)}</b><br>Disputed! Send screenshot proof in 💬 chat. Admin decides.</div>`;
   return `<p class="small">${esc(r.from)} → ${esc(r.to)}: ${r.status}</p>`}).join('')||'No requests yet'}
 window.answer=async(id,status)=>{await updateDoc(doc(db,"requests",id),{status});load()};
 window.popupAnswer=async status=>{$('popup').style.display='none';await answer(popupId,status);go(3)};
+window.report=async(id,iWon)=>{let ref=doc(db,"requests",id);let r=(await getDoc(ref)).data();
+ if(r.status!='accepted')return load();
+ let winnerId=iWon?me.id:(r.fromId==me.id?r.toId:r.fromId);
+ let field=r.fromId==me.id?'reportFrom':'reportTo';
+ let other=r.fromId==me.id?r.reportTo:r.reportFrom;
+ if(!other){await updateDoc(ref,{[field]:winnerId,reportTime:Date.now()});
+  alert('⏳ Reported. Opponent has 15 min to confirm/dispute, else auto-confirm');return load()}
+ if(other!=winnerId){await updateDoc(ref,{[field]:winnerId,status:'disputed'});
+  alert('⚠️ Disputed! Send screenshot proof in group chat');return load()}
+ await updateDoc(ref,{[field]:winnerId});await finalize({...r,id},winnerId);
+ alert('🏁 Result confirmed! Points updated');load()};
 window.openChat=()=>{if(!me){alert('Login in Profile first to chat');return go(3)}$('chatBox').style.display='block';loadChat()};
 async function loadChat(){let s=await getDocs(query(collection(db,"chat"),orderBy("time","desc"),limit(50)));
  $('msgs').innerHTML=s.docs.map(d=>d.data()).reverse().map(m=>`<div class="msg"><b>${esc(m.name)}</b> <span class="small">${new Date(m.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span><br>${esc(m.text)}</div>`).join('')||'No messages yet 👋';
